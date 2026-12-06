@@ -1,4 +1,4 @@
-name = "DeepSeek搜索服务"
+name = "deepseek-search-mcp"
 main = "server.mjs"
 compatibility_date = "2024-11-01"
 
