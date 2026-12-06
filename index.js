@@ -16,8 +16,18 @@ export default {
       });
     }
 
-    if (url.pathname !== "/mcp" || request.method !== "POST") {
+    // 只处理 /mcp 路径
+    if (url.pathname !== "/mcp") {
       return new Response("Not Found", { status: 404 });
+    }
+
+    // 关键修复：GET 请求返回 405，告诉客户端不支持 SSE 流
+    if (request.method === "GET") {
+      return new Response("SSE stream not supported", { status: 405 });
+    }
+
+    if (request.method !== "POST") {
+      return new Response("Method Not Allowed", { status: 405 });
     }
 
     let body;
@@ -45,6 +55,11 @@ export default {
       }), {
         headers: { "Content-Type": "application/json" },
       });
+    }
+
+    // 处理初始化完成通知（无需响应体）
+    if (method === "notifications/initialized") {
+      return new Response(null, { status: 204 });
     }
 
     // 列出可用工具
@@ -97,7 +112,6 @@ export default {
         });
       }
 
-      // 调用 DeepSeek 官方搜索 API
       const searchUrl = new URL("https://api.deepseek.com/v1/tools/search");
       searchUrl.searchParams.set("q", query);
       searchUrl.searchParams.set("count", String(count));
@@ -139,7 +153,7 @@ export default {
       id,
       error: { code: -32601, message: "Method not found" },
     }), {
-      status: 404,
+      status: 200,
       headers: { "Content-Type": "application/json" },
     });
   },
